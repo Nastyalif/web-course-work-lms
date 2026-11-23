@@ -7,6 +7,15 @@
   },
   "scripts": {
     "dev": "echo \"backend not implemented yet\" && exit 0",
-    "build": "echo \"backend not implemented yet\" && exit 0"
+    "build": "echo \"backend not implemented yet\" && exit 0",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }
