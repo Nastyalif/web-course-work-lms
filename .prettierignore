@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+coverage
+backend/node_modules
+backend/dist
+package-lock.json
+backend/package-lock.json
+CLAUDE.md
+DESIGN.md

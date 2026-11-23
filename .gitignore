@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+build
+coverage
+*.local
+*.tsbuildinfo
+.env
+.env.*.local
+.env.test
+backups/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+npm-debug.log*

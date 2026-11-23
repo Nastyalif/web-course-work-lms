@@ -1,0 +1,12 @@
+{
+  "name": "lms-backend",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "echo \"backend not implemented yet\" && exit 0",
+    "build": "echo \"backend not implemented yet\" && exit 0"
+  }
+}
