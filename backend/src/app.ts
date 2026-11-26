@@ -1,0 +1,39 @@
+import cors from 'cors';
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { errorHandler } from './http/error-handler.js';
+import { requestId } from './http/request-id.js';
+import { logger } from './shared/logger.js';
+import { prisma } from './shared/prisma.js';
+
+export function createApp(): Express {
+  const app = express();
+
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(cors({ origin: env.corsOrigins }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(requestId);
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId: (req) => req.id,
+    }),
+  );
+
+  app.get('/api/health', (_req, res, next) => {
+    prisma.$queryRaw`SELECT 1`
+      .then(() => {
+        res.json({ status: 'ok', db: 'up' });
+      })
+      .catch((error: unknown) => {
+        next(error);
+      });
+  });
+
+  app.use(errorHandler);
+
+  return app;
+}
