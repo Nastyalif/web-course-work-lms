@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum CourseLanguage {
+  UK
+  EN
+  PL
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MaterialKind {
+  LINK
+  TEXT
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id              String           @id @default(uuid())
+  email           String           @unique
+  passwordHash    String
+  fullName        String
+  role            UserRole
+  bio             String?
+  coursesTaught   Course[]
+  enrollments     Enrollment[]
+  idempotencyKeys IdempotencyKey[]
+  refreshTokens   RefreshToken[]
+  createdAt       DateTime         @default(now())
+}
+
+model Topic {
+  id        String        @id @default(uuid())
+  name      String        @unique
+  slug      String        @unique
+  courses   CourseTopic[]
+  createdAt DateTime      @default(now())
+}
+
+model Course {
+  id               String         @id @default(uuid())
+  title            String
+  description      String
+  level            CourseLevel
+  language         CourseLanguage
+  status           CourseStatus
+  sequentialAccess Boolean        @default(false)
+  teacherId        String
+  teacher          User           @relation(fields: [teacherId], references: [id])
+  lessons          Lesson[]
+  cohorts          Cohort[]
+  topics           CourseTopic[]
+  createdAt        DateTime       @default(now())
+}
+
+model CourseTopic {
+  courseId  String
+  topicId   String
+  course    Course   @relation(fields: [courseId], references: [id])
+  topic     Topic    @relation(fields: [topicId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@id([courseId, topicId])
+}
+
+model Lesson {
+  id          String           @id @default(uuid())
+  courseId    String
+  course      Course           @relation(fields: [courseId], references: [id])
+  position    Int
+  title       String
+  content     String
+  isFree      Boolean
+  materials   Material[]
+  progress    LessonProgress[]
+  submissions Submission[]
+  createdAt   DateTime         @default(now())
+
+  @@unique([courseId, position])
+}
+
+model Material {
+  id        String       @id @default(uuid())
+  lessonId  String
+  lesson    Lesson       @relation(fields: [lessonId], references: [id])
+  title     String
+  kind      MaterialKind
+  value     String
+  createdAt DateTime     @default(now())
+}
+
+model Cohort {
+  id          String       @id @default(uuid())
+  courseId    String
+  course      Course       @relation(fields: [courseId], references: [id])
+  startsAt    DateTime
+  endsAt      DateTime
+  seatsTotal  Int
+  seatsTaken  Int          @default(0)
+  enrollments Enrollment[]
+  createdAt   DateTime     @default(now())
+}
+
+model Enrollment {
+  id          String           @id @default(uuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  cohortId    String
+  cohort      Cohort           @relation(fields: [cohortId], references: [id])
+  status      EnrollmentStatus
+  enrolledAt  DateTime
+  progress    LessonProgress[]
+  submissions Submission[]
+  createdAt   DateTime         @default(now())
+
+  @@unique([userId, cohortId])
+}
+
+model LessonProgress {
+  id           String     @id @default(uuid())
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  lessonId     String
+  lesson       Lesson     @relation(fields: [lessonId], references: [id])
+  completedAt  DateTime
+  createdAt    DateTime   @default(now())
+
+  @@unique([enrollmentId, lessonId])
+}
+
+model Submission {
+  id           String     @id @default(uuid())
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  lessonId     String
+  lesson       Lesson     @relation(fields: [lessonId], references: [id])
+  fileName     String
+  mimeType     String
+  content      Bytes
+  submittedAt  DateTime
+  grade        Int?
+  comment      String?
+  gradedAt     DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@unique([enrollmentId, lessonId])
+}
+
+model IdempotencyKey {
+  id           String   @id @default(uuid())
+  key          String
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  requestHash  String
+  statusCode   Int
+  responseBody Json
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+}
