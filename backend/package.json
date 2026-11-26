@@ -9,16 +9,23 @@
     "dev": "echo \"backend not implemented yet\" && exit 0",
     "build": "echo \"backend not implemented yet\" && exit 0",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit --project prisma/tsconfig.json",
     "test": "vitest run --passWithNoTests",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
-    "db:reset": "prisma migrate reset --force"
+    "db:reset": "prisma migrate reset --force",
+    "db:seed": "node --experimental-strip-types prisma/seed.mts"
+  },
+  "prisma": {
+    "seed": "node --experimental-strip-types prisma/seed.mts"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.3"
+    "@faker-js/faker": "^10.6.0",
+    "@prisma/client": "^6.19.3",
+    "argon2": "^0.45.2"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
     "prisma": "^6.19.3",
     "typescript": "~5.9.3",

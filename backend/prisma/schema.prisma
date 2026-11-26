@@ -77,6 +77,9 @@ model Course {
   cohorts          Cohort[]
   topics           CourseTopic[]
   createdAt        DateTime       @default(now())
+
+  @@index([status, level, language])
+  @@index([teacherId])
 }
 
 model CourseTopic {
@@ -87,6 +90,7 @@ model CourseTopic {
   createdAt DateTime @default(now())
 
   @@id([courseId, topicId])
+  @@index([topicId])
 }
 
 model Lesson {
@@ -125,6 +129,8 @@ model Cohort {
   seatsTaken  Int          @default(0)
   enrollments Enrollment[]
   createdAt   DateTime     @default(now())
+
+  @@index([courseId, startsAt])
 }
 
 model Enrollment {
@@ -140,6 +146,8 @@ model Enrollment {
   createdAt   DateTime         @default(now())
 
   @@unique([userId, cohortId])
+  @@index([cohortId])
+  @@index([userId])
 }
 
 model LessonProgress {
@@ -152,6 +160,7 @@ model LessonProgress {
   createdAt    DateTime   @default(now())
 
   @@unique([enrollmentId, lessonId])
+  @@index([enrollmentId])
 }
 
 model Submission {
@@ -170,6 +179,7 @@ model Submission {
   createdAt    DateTime   @default(now())
 
   @@unique([enrollmentId, lessonId])
+  @@index([enrollmentId])
 }
 
 model IdempotencyKey {
@@ -193,4 +203,6 @@ model RefreshToken {
   expiresAt DateTime
   revokedAt DateTime?
   createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
