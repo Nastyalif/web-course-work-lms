@@ -1,0 +1,1538 @@
+openapi: 3.1.0
+info:
+  title: Платформа онлайн-курсів LMS
+  version: 1.0.0
+  description: API платформи онлайн-курсів з потоками, записом на потік та домашніми роботами.
+servers:
+  - url: /api
+tags:
+  - name: health
+    description: Перевірка працездатності сервера та бази даних
+  - name: auth
+    description: Реєстрація, вхід та керування сесією
+  - name: catalog
+    description: Публічний каталог курсів, тем і уроків
+  - name: enrollments
+    description: Запис на потік і мої записи
+  - name: progress
+    description: Прогрес студента за уроками
+  - name: submissions
+    description: Домашні роботи студентів
+  - name: teacher
+    description: Керування курсами, уроками та потоками викладача
+  - name: admin
+    description: Публікація курсів, призначення викладачів та звіти
+security: []
+paths:
+  /health:
+    get:
+      tags: [health]
+      summary: Перевірка працездатності
+      operationId: getHealth
+      responses:
+        '200':
+          description: Сервіс і база працюють
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Реєстрація студента
+      operationId: registerStudent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Студента зареєстровано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/AlreadyEnrolledError'
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Вхід
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Успішний вхід
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Оновлення access-токена за refresh-cookie
+      operationId: refreshToken
+      responses:
+        '200':
+          description: Новий access-токен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Відкликання refresh-токена
+      operationId: logout
+      responses:
+        '204':
+          description: Сесію завершено
+
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: Поточний користувач
+      operationId: getMe
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Дані поточного користувача
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPublic'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /topics:
+    get:
+      tags: [catalog]
+      summary: Список тем
+      operationId: listTopics
+      responses:
+        '200':
+          description: Перелік тем
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Topic'
+
+  /courses:
+    get:
+      tags: [catalog]
+      summary: Каталог курсів
+      operationId: listCourses
+      parameters:
+        - $ref: '#/components/parameters/TopicIdParam'
+        - $ref: '#/components/parameters/LevelParam'
+        - $ref: '#/components/parameters/LanguageParam'
+        - $ref: '#/components/parameters/QParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Сторінка каталогу
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoursePage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+    post:
+      tags: [teacher]
+      summary: Створення курсу
+      operationId: createCourse
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCourseRequest'
+      responses:
+        '201':
+          description: Курс створено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /courses/{id}:
+    get:
+      tags: [catalog]
+      summary: Сторінка курсу
+      operationId: getCourse
+      parameters:
+        - $ref: '#/components/parameters/CourseIdPathParam'
+      responses:
+        '200':
+          description: Деталі курсу
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    patch:
+      tags: [teacher]
+      summary: Редагування курсу
+      operationId: updateCourse
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCourseRequest'
+      responses:
+        '200':
+          description: Оновлений курс
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /lessons/{id}:
+    get:
+      tags: [catalog]
+      summary: Сторінка уроку
+      operationId: getLesson
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LessonIdPathParam'
+      responses:
+        '200':
+          description: Зміст уроку
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+        '403':
+          $ref: '#/components/responses/LessonLockedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    patch:
+      tags: [teacher]
+      summary: Редагування уроку
+      operationId: updateLesson
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LessonIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLessonRequest'
+      responses:
+        '200':
+          description: Оновлений урок
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /courses/{id}/lessons:
+    post:
+      tags: [teacher]
+      summary: Створення уроку
+      operationId: createLesson
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLessonRequest'
+      responses:
+        '201':
+          description: Урок створено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /lessons/{id}/materials:
+    post:
+      tags: [teacher]
+      summary: Додавання матеріалу уроку
+      operationId: createMaterial
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LessonIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMaterialRequest'
+      responses:
+        '201':
+          description: Матеріал додано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /courses/{id}/cohorts:
+    post:
+      tags: [teacher]
+      summary: Відкриття потоку
+      operationId: createCohort
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCohortRequest'
+      responses:
+        '201':
+          description: Потік відкрито
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CohortSummary'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /cohorts/{id}/enrollments:
+    post:
+      tags: [enrollments]
+      summary: Запис на потік
+      operationId: createEnrollment
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CohortIdPathParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '201':
+          description: Запис створено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentSummary'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          description: Місць немає, повторний запис або конфлікт ідемпотентності
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                seatsFull:
+                  $ref: '#/components/examples/SeatsFullExample'
+                alreadyEnrolled:
+                  $ref: '#/components/examples/AlreadyEnrolledExample'
+                idempotencyConflict:
+                  $ref: '#/components/examples/IdempotencyConflictExample'
+
+  /me/enrollments:
+    get:
+      tags: [enrollments]
+      summary: Мої записи з прогресом
+      operationId: listMyEnrollments
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Перелік записів
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EnrollmentSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /enrollments/{id}/lessons/{lessonId}/completion:
+    put:
+      tags: [progress]
+      summary: Позначити урок пройденим
+      operationId: markLessonComplete
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/EnrollmentIdPathParam'
+        - $ref: '#/components/parameters/LessonIdInPathParam'
+      responses:
+        '200':
+          description: Прогрес після позначки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/LessonLockedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    delete:
+      tags: [progress]
+      summary: Зняти позначку
+      operationId: unmarkLessonComplete
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/EnrollmentIdPathParam'
+        - $ref: '#/components/parameters/LessonIdInPathParam'
+      responses:
+        '200':
+          description: Прогрес після зняття позначки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /enrollments/{id}/progress:
+    get:
+      tags: [progress]
+      summary: Пройдені уроки та відсоток
+      operationId: getEnrollmentProgress
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/EnrollmentIdPathParam'
+      responses:
+        '200':
+          description: Прогрес запису
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /enrollments/{id}/lessons/{lessonId}/submissions:
+    post:
+      tags: [submissions]
+      summary: Завантаження домашньої роботи
+      operationId: createSubmission
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/EnrollmentIdPathParam'
+        - $ref: '#/components/parameters/LessonIdInPathParam'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Роботу збережено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/LessonLockedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLargeError'
+
+  /me/submissions:
+    get:
+      tags: [submissions]
+      summary: Мої роботи, оцінки, коментарі
+      operationId: listMySubmissions
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Перелік робіт
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubmissionSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /submissions/{id}/file:
+    get:
+      tags: [submissions]
+      summary: Завантаження файлу роботи
+      operationId: downloadSubmissionFile
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SubmissionIdPathParam'
+      responses:
+        '200':
+          description: Файл роботи
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /submissions/{id}/grade:
+    put:
+      tags: [teacher]
+      summary: Оцінка й коментар
+      operationId: gradeSubmission
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SubmissionIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeRequest'
+      responses:
+        '200':
+          description: Оцінену роботу повернено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionSummary'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /teacher/courses:
+    get:
+      tags: [teacher]
+      summary: Лише мої курси
+      operationId: listTeacherCourses
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Курси викладача
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseDetail'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /teacher/cohorts/{id}/students:
+    get:
+      tags: [teacher]
+      summary: Студенти потоку з прогресом
+      operationId: listCohortStudents
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CohortIdPathParam'
+      responses:
+        '200':
+          description: Перелік студентів
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CohortStudent'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /teacher/cohorts/{id}/submissions:
+    get:
+      tags: [teacher]
+      summary: Роботи на перевірку
+      operationId: listCohortSubmissions
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CohortIdPathParam'
+      responses:
+        '200':
+          description: Перелік робіт на перевірку
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubmissionSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /admin/courses/{id}/publication:
+    put:
+      tags: [admin]
+      summary: Публікація та зняття курсу
+      operationId: setCoursePublication
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationRequest'
+      responses:
+        '200':
+          description: Статус публікації оновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /admin/courses/{id}/teacher:
+    put:
+      tags: [admin]
+      summary: Призначення викладача
+      operationId: assignCourseTeacher
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CourseIdPathParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignTeacherRequest'
+      responses:
+        '200':
+          description: Викладача призначено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /admin/teachers:
+    get:
+      tags: [admin]
+      summary: Список викладачів
+      operationId: listTeachers
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Перелік викладачів
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeacherSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /admin/cohorts/{id}/report:
+    get:
+      tags: [admin]
+      summary: Звіт успішності потоку
+      operationId: getCohortReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CohortIdPathParam'
+      responses:
+        '200':
+          description: Звіт успішності
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CohortReport'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSizeParam:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 12
+    TopicIdParam:
+      name: topicId
+      in: query
+      schema:
+        type: string
+        format: uuid
+    LevelParam:
+      name: level
+      in: query
+      schema:
+        $ref: '#/components/schemas/CourseLevel'
+    LanguageParam:
+      name: language
+      in: query
+      schema:
+        $ref: '#/components/schemas/CourseLanguage'
+    QParam:
+      name: q
+      in: query
+      schema:
+        type: string
+    CourseIdPathParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LessonIdPathParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LessonIdInPathParam:
+      name: lessonId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CohortIdPathParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    EnrollmentIdPathParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SubmissionIdPathParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status, db]
+      properties:
+        status:
+          type: string
+          example: ok
+        db:
+          type: string
+          example: up
+
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance, requestId]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        requestId:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationFieldError'
+
+    ValidationFieldError:
+      type: object
+      required: [path, message]
+      properties:
+        path:
+          type: string
+        message:
+          type: string
+
+    UserRole:
+      type: string
+      enum: [STUDENT, TEACHER, ADMIN]
+
+    CourseLevel:
+      type: string
+      enum: [BEGINNER, INTERMEDIATE, ADVANCED]
+
+    CourseLanguage:
+      type: string
+      enum: [UK, EN, PL]
+
+    CourseStatus:
+      type: string
+      enum: [DRAFT, PUBLISHED]
+
+    MaterialKind:
+      type: string
+      enum: [LINK, TEXT]
+
+    EnrollmentStatus:
+      type: string
+      enum: [ACTIVE, CANCELLED, COMPLETED]
+
+    UserPublic:
+      type: object
+      required: [id, email, fullName, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+        bio:
+          type: [string, 'null']
+
+    RegisterRequest:
+      type: object
+      required: [email, password, fullName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [accessToken, user]
+      properties:
+        accessToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserPublic'
+
+    Topic:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+
+    TeacherSummary:
+      type: object
+      required: [id, fullName, email]
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+
+    CourseSummary:
+      type: object
+      required: [id, title, description, level, language, status, teacher, topics]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        level:
+          $ref: '#/components/schemas/CourseLevel'
+        language:
+          $ref: '#/components/schemas/CourseLanguage'
+        status:
+          $ref: '#/components/schemas/CourseStatus'
+        teacher:
+          $ref: '#/components/schemas/TeacherSummary'
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Topic'
+
+    CoursePage:
+      type: object
+      required: [items, page, pageSize, total, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseSummary'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    LessonSummary:
+      type: object
+      required: [id, title, position, isFree]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        position:
+          type: integer
+        isFree:
+          type: boolean
+
+    CohortSummary:
+      type: object
+      required: [id, startsAt, endsAt, seatsTotal, seatsTaken]
+      properties:
+        id:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        seatsTotal:
+          type: integer
+        seatsTaken:
+          type: integer
+
+    CourseDetail:
+      allOf:
+        - $ref: '#/components/schemas/CourseSummary'
+        - type: object
+          required: [sequentialAccess, lessons, cohorts]
+          properties:
+            sequentialAccess:
+              type: boolean
+            lessons:
+              type: array
+              items:
+                $ref: '#/components/schemas/LessonSummary'
+            cohorts:
+              type: array
+              items:
+                $ref: '#/components/schemas/CohortSummary'
+
+    Material:
+      type: object
+      required: [id, title, kind, value]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/MaterialKind'
+        value:
+          type: string
+
+    LessonDetail:
+      type: object
+      required: [id, title, content, isFree, position, materials]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        content:
+          type: string
+        isFree:
+          type: boolean
+        position:
+          type: integer
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/Material'
+
+    CreateCourseRequest:
+      type: object
+      required: [title, description, level, language]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        level:
+          $ref: '#/components/schemas/CourseLevel'
+        language:
+          $ref: '#/components/schemas/CourseLanguage'
+        topicIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    UpdateCourseRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        level:
+          $ref: '#/components/schemas/CourseLevel'
+        language:
+          $ref: '#/components/schemas/CourseLanguage'
+        sequentialAccess:
+          type: boolean
+        topicIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    CreateLessonRequest:
+      type: object
+      required: [title, content, isFree]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        isFree:
+          type: boolean
+        position:
+          type: integer
+
+    UpdateLessonRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        isFree:
+          type: boolean
+        position:
+          type: integer
+
+    CreateMaterialRequest:
+      type: object
+      required: [title, kind, value]
+      properties:
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/MaterialKind'
+        value:
+          type: string
+
+    CreateCohortRequest:
+      type: object
+      required: [startsAt, endsAt, seatsTotal]
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        seatsTotal:
+          type: integer
+          minimum: 1
+
+    EnrollmentSummary:
+      type: object
+      required: [id, cohortId, course, status, enrolledAt, progressPercent]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cohortId:
+          type: string
+          format: uuid
+        course:
+          type: object
+          required: [id, title]
+          properties:
+            id:
+              type: string
+              format: uuid
+            title:
+              type: string
+        status:
+          $ref: '#/components/schemas/EnrollmentStatus'
+        enrolledAt:
+          type: string
+          format: date-time
+        progressPercent:
+          type: integer
+
+    ProgressResponse:
+      type: object
+      required: [completedLessonIds, percent]
+      properties:
+        completedLessonIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        percent:
+          type: integer
+
+    SubmissionSummary:
+      type: object
+      required: [id, lessonId, fileName, submittedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+        grade:
+          type: [integer, 'null']
+        comment:
+          type: [string, 'null']
+        gradedAt:
+          type: [string, 'null']
+          format: date-time
+
+    GradeRequest:
+      type: object
+      required: [grade]
+      properties:
+        grade:
+          type: integer
+          minimum: 0
+          maximum: 100
+        comment:
+          type: string
+
+    CohortStudent:
+      type: object
+      required: [userId, fullName, email, progressPercent]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        progressPercent:
+          type: integer
+
+    CohortReport:
+      type: object
+      required: [cohortId, students, averagePercent, averageGrade]
+      properties:
+        cohortId:
+          type: string
+          format: uuid
+        students:
+          type: array
+          items:
+            type: object
+            required: [userId, fullName, progressPercent, averageGrade]
+            properties:
+              userId:
+                type: string
+                format: uuid
+              fullName:
+                type: string
+              progressPercent:
+                type: integer
+              averageGrade:
+                type: [number, 'null']
+        averagePercent:
+          type: number
+        averageGrade:
+          type: [number, 'null']
+
+    PublicationRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/CourseStatus'
+
+    AssignTeacherRequest:
+      type: object
+      required: [teacherId]
+      properties:
+        teacherId:
+          type: string
+          format: uuid
+
+  responses:
+    ValidationError:
+      description: Схема Zod не пройшла
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/ValidationErrorExample'
+    UnauthorizedError:
+      description: Немає або недійсний токен, невірні облікові дані
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/UnauthorizedErrorExample'
+    ForbiddenError:
+      description: Роль не має права на дію
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/ForbiddenErrorExample'
+    LessonLockedError:
+      description: Порушено порядок уроків
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/LessonLockedErrorExample'
+    NotFoundError:
+      description: Ресурсу немає або він чужий
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/NotFoundErrorExample'
+    AlreadyEnrolledError:
+      description: Повторний запис студента на потік
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/AlreadyEnrolledExample'
+    PayloadTooLargeError:
+      description: Файл більший за 2 МБ
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/PayloadTooLargeExample'
+    TooManyRequestsError:
+      description: Перевищено ліміт запитів
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/TooManyRequestsExample'
+    InternalError:
+      description: Усе непередбачене, без стектрейсу й деталей
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            default:
+              $ref: '#/components/examples/InternalErrorExample'
+
+  examples:
+    ValidationErrorExample:
+      value:
+        type: /problems/validation-error
+        title: Помилка валідації
+        status: 400
+        detail: Дані запиту не пройшли перевірку.
+        instance: /api/auth/register
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-111111111111
+        errors:
+          - path: email
+            message: Невірний формат електронної пошти
+    UnauthorizedErrorExample:
+      value:
+        type: /problems/unauthorized
+        title: Необхідна авторизація
+        status: 401
+        detail: Токен відсутній або недійсний.
+        instance: /api/auth/me
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-222222222222
+    ForbiddenErrorExample:
+      value:
+        type: /problems/forbidden
+        title: Доступ заборонено
+        status: 403
+        detail: Ваша роль не має прав на цю дію.
+        instance: /api/admin/teachers
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-333333333333
+    LessonLockedErrorExample:
+      value:
+        type: /problems/lesson-locked
+        title: Урок заблоковано
+        status: 403
+        detail: Спершу пройдіть попередній урок.
+        instance: /api/lessons/8f14e45f-1a0b-4b1a-9d1a-444444444444
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-555555555555
+    NotFoundErrorExample:
+      value:
+        type: /problems/not-found
+        title: Ресурс не знайдено
+        status: 404
+        detail: Ресурс не знайдено або недоступний.
+        instance: /api/courses/8f14e45f-1a0b-4b1a-9d1a-666666666666
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-777777777777
+    SeatsFullExample:
+      value:
+        type: /problems/seats-full
+        title: Місць немає
+        status: 409
+        detail: На цьому потоці вже немає вільних місць.
+        instance: /api/cohorts/8f14e45f-1a0b-4b1a-9d1a-888888888888/enrollments
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-999999999999
+    AlreadyEnrolledExample:
+      value:
+        type: /problems/already-enrolled
+        title: Повторний запис
+        status: 409
+        detail: Ви вже записані на цей потік.
+        instance: /api/cohorts/8f14e45f-1a0b-4b1a-9d1a-888888888888/enrollments
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-aaaaaaaaaaaa
+    IdempotencyConflictExample:
+      value:
+        type: /problems/idempotency-conflict
+        title: Конфлікт ідемпотентності
+        status: 409
+        detail: Той самий ключ ідемпотентності вже використано з іншим запитом.
+        instance: /api/cohorts/8f14e45f-1a0b-4b1a-9d1a-888888888888/enrollments
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-bbbbbbbbbbbb
+    PayloadTooLargeExample:
+      value:
+        type: /problems/payload-too-large
+        title: Файл занадто великий
+        status: 413
+        detail: Розмір файлу перевищує 2 МБ.
+        instance: /api/enrollments/8f14e45f-1a0b-4b1a-9d1a-cccccccccccc/lessons/8f14e45f-1a0b-4b1a-9d1a-dddddddddddd/submissions
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-eeeeeeeeeeee
+    TooManyRequestsExample:
+      value:
+        type: /problems/too-many-requests
+        title: Перевищено ліміт запитів
+        status: 429
+        detail: Забагато спроб. Спробуйте пізніше.
+        instance: /api/auth/login
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-ffffffffffff
+    InternalErrorExample:
+      value:
+        type: /problems/internal-error
+        title: Внутрішня помилка сервера
+        status: 500
+        detail: Сталася непередбачена помилка. Спробуйте пізніше.
+        instance: /api/health
+        requestId: 8f14e45f-1a0b-4b1a-9d1a-000000000000

@@ -6,5 +6,7 @@ backend/node_modules
 backend/dist
 package-lock.json
 backend/package-lock.json
+src/api/schema.d.ts
+backend/src/contract/schema.d.ts
 CLAUDE.md
 DESIGN.md
