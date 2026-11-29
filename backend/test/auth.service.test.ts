@@ -7,11 +7,11 @@ import {
   refreshSession,
   registerStudent,
 } from '../src/modules/auth/auth.service.js';
-import { cleanAuthTables } from './db-helpers.js';
+import { cleanCatalogTables } from './db-helpers.js';
 
 describe('auth.service', () => {
   beforeEach(async () => {
-    await cleanAuthTables();
+    await cleanCatalogTables();
   });
 
   afterAll(async () => {

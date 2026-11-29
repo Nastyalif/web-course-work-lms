@@ -5,5 +5,6 @@ export default defineConfig({
     environment: 'node',
     globalSetup: ['./test/global-setup.ts'],
     setupFiles: ['./test/setup.ts'],
+    fileParallelism: false,
   },
 });
