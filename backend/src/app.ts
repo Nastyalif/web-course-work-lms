@@ -5,6 +5,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { errorHandler } from './http/error-handler.js';
 import { requestId } from './http/request-id.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 import { logger } from './shared/logger.js';
 import { prisma } from './shared/prisma.js';
 
@@ -13,7 +14,7 @@ export function createApp(): Express {
 
   app.set('trust proxy', 1);
   app.use(helmet());
-  app.use(cors({ origin: env.corsOrigins }));
+  app.use(cors({ origin: env.corsOrigins, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use(requestId);
   app.use(
@@ -32,6 +33,8 @@ export function createApp(): Express {
         next(error);
       });
   });
+
+  app.use('/api/auth', authRouter);
 
   app.use(errorHandler);
 
