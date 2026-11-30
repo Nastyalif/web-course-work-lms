@@ -7,7 +7,12 @@ import { errorHandler } from './http/error-handler.js';
 import { requestId } from './http/request-id.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
-import { coursesRouter, lessonsRouter } from './modules/courses/courses.routes.js';
+import { cohortsRouter } from './modules/cohorts/cohorts.routes.js';
+import {
+  coursesRouter,
+  lessonsRouter,
+  teacherCoursesRouter,
+} from './modules/courses/courses.routes.js';
 import { logger } from './shared/logger.js';
 import { prisma } from './shared/prisma.js';
 
@@ -38,6 +43,8 @@ export function createApp(): Express {
 
   app.use('/api/auth', authRouter);
   app.use('/api/topics', catalogRouter);
+  app.use('/api/teacher/courses', teacherCoursesRouter);
+  app.use('/api/courses/:id/cohorts', cohortsRouter);
   app.use('/api/courses', coursesRouter);
   app.use('/api/lessons', lessonsRouter);
 

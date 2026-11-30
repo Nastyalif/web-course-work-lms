@@ -53,6 +53,13 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   }
 }
 
+export function requireUser(req: Request): AuthenticatedUser {
+  if (!req.user) {
+    throw AppError.unauthorized('Необхідно передати токен авторизації.');
+  }
+  return req.user;
+}
+
 export function requireRole(...roles: UserRole[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {
