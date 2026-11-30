@@ -13,6 +13,10 @@ import {
   lessonsRouter,
   teacherCoursesRouter,
 } from './modules/courses/courses.routes.js';
+import {
+  cohortEnrollmentsRouter,
+  myEnrollmentsRouter,
+} from './modules/enrollments/enrollments.routes.js';
 import { logger } from './shared/logger.js';
 import { prisma } from './shared/prisma.js';
 
@@ -47,6 +51,8 @@ export function createApp(): Express {
   app.use('/api/courses/:id/cohorts', cohortsRouter);
   app.use('/api/courses', coursesRouter);
   app.use('/api/lessons', lessonsRouter);
+  app.use('/api/cohorts/:id/enrollments', cohortEnrollmentsRouter);
+  app.use('/api/me/enrollments', myEnrollmentsRouter);
 
   app.use(errorHandler);
 
