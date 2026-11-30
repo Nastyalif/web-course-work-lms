@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { CourseLanguage, CourseLevel, MaterialKind, UserRole } from '@prisma/client';
 import { asyncHandler } from '../../http/async-handler.js';
-import { authenticate, requireRole } from '../../http/auth.middleware.js';
+import { authenticate, optionalAuthenticate, requireRole } from '../../http/auth.middleware.js';
 import { validate } from '../../http/validate.js';
 import {
   getCourse,
@@ -94,7 +94,12 @@ coursesRouter.post(
 
 export const lessonsRouter = Router();
 
-lessonsRouter.get('/:id', validate(idParamSchema, 'params'), asyncHandler(getLesson));
+lessonsRouter.get(
+  '/:id',
+  optionalAuthenticate,
+  validate(idParamSchema, 'params'),
+  asyncHandler(getLesson),
+);
 lessonsRouter.patch(
   '/:id',
   authenticate,

@@ -1,11 +1,11 @@
 import type { Request, Response } from 'express';
 import { requireUser } from '../../http/auth.middleware.js';
+import { getLessonForUser } from '../progress/progress.service.js';
 import {
   addMaterial,
   createCourse,
   createLesson,
   getCourseById,
-  getFreeLessonById,
   listCourses,
   listTeacherCourses,
   updateCourse,
@@ -24,7 +24,7 @@ export async function getCourse(req: Request, res: Response): Promise<void> {
 }
 
 export async function getLesson(req: Request, res: Response): Promise<void> {
-  const lesson = await getFreeLessonById(req.params.id as string);
+  const lesson = await getLessonForUser(req.params.id as string, req.user);
   res.json(lesson);
 }
 

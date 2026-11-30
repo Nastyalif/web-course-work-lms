@@ -150,7 +150,7 @@ export async function getCourseById(id: string): Promise<CourseDetail> {
   return toCourseDetail(course);
 }
 
-function toLessonDetail(lesson: {
+export function toLessonDetail(lesson: {
   id: string;
   title: string;
   content: string;
@@ -447,29 +447,4 @@ export async function addMaterial(
   });
 
   return { id: material.id, title: material.title, kind: material.kind, value: material.value };
-}
-
-export async function getFreeLessonById(id: string): Promise<LessonDetail> {
-  const lesson = await prisma.lesson.findUnique({
-    where: { id },
-    include: { materials: true },
-  });
-
-  if (!lesson || !lesson.isFree) {
-    throw AppError.notFound('Урок не знайдено або він недоступний.');
-  }
-
-  return {
-    id: lesson.id,
-    title: lesson.title,
-    content: lesson.content,
-    isFree: lesson.isFree,
-    position: lesson.position,
-    materials: lesson.materials.map((material) => ({
-      id: material.id,
-      title: material.title,
-      kind: material.kind,
-      value: material.value,
-    })),
-  };
 }

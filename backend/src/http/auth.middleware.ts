@@ -53,6 +53,26 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   }
 }
 
+export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction): void {
+  const header = req.headers.authorization;
+  const token = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined;
+
+  if (!token) {
+    next();
+    return;
+  }
+
+  try {
+    const payload = jwt.verify(token, env.jwtSecret);
+    if (isAccessTokenPayload(payload)) {
+      req.user = { id: payload.sub, role: payload.role };
+    }
+  } catch {
+    req.user = undefined;
+  }
+  next();
+}
+
 export function requireUser(req: Request): AuthenticatedUser {
   if (!req.user) {
     throw AppError.unauthorized('Необхідно передати токен авторизації.');

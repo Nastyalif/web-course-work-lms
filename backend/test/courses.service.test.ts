@@ -3,11 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { CourseLanguage, CourseLevel, CourseStatus, UserRole } from '@prisma/client';
 import { AppError } from '../src/shared/app-error.js';
 import { prisma } from '../src/shared/prisma.js';
-import {
-  getCourseById,
-  getFreeLessonById,
-  listCourses,
-} from '../src/modules/courses/courses.service.js';
+import { getCourseById, listCourses } from '../src/modules/courses/courses.service.js';
 import { cleanCatalogTables } from './db-helpers.js';
 
 async function createTeacher(): Promise<{ id: string }> {
@@ -127,42 +123,5 @@ describe('courses.service', () => {
     });
 
     await expect(getCourseById(course.id)).rejects.toBeInstanceOf(AppError);
-  });
-
-  it('returns a free lesson but not-found for a paid one', async () => {
-    const teacher = await createTeacher();
-    const course = await prisma.course.create({
-      data: {
-        title: 'Курс з уроками',
-        description: 'Опис',
-        level: CourseLevel.BEGINNER,
-        language: CourseLanguage.UK,
-        status: CourseStatus.PUBLISHED,
-        teacherId: teacher.id,
-      },
-    });
-    const freeLesson = await prisma.lesson.create({
-      data: {
-        courseId: course.id,
-        position: 1,
-        title: 'Вступ',
-        content: 'Зміст',
-        isFree: true,
-      },
-    });
-    const paidLesson = await prisma.lesson.create({
-      data: {
-        courseId: course.id,
-        position: 2,
-        title: 'Платний урок',
-        content: 'Зміст',
-        isFree: false,
-      },
-    });
-
-    const lessonDetail = await getFreeLessonById(freeLesson.id);
-    expect(lessonDetail.title).toBe('Вступ');
-
-    await expect(getFreeLessonById(paidLesson.id)).rejects.toBeInstanceOf(AppError);
   });
 });

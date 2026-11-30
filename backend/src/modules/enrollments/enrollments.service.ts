@@ -1,5 +1,6 @@
 import { CourseStatus, EnrollmentStatus, Prisma } from '@prisma/client';
 import { AppError } from '../../shared/app-error.js';
+import { calculateProgressPercent } from '../../shared/progress.js';
 import { hashRequest } from '../../shared/request-hash.js';
 import { prisma } from '../../shared/prisma.js';
 
@@ -21,13 +22,6 @@ export interface CreateEnrollmentInput {
 export interface CreateEnrollmentResult {
   status: number;
   body: EnrollmentSummary;
-}
-
-function computeProgressPercent(totalLessons: number, completedLessons: number): number {
-  if (totalLessons === 0) {
-    return 0;
-  }
-  return Math.round((100 * completedLessons) / totalLessons);
 }
 
 export async function createEnrollment(
@@ -128,7 +122,7 @@ export async function listMyEnrollments(userId: string): Promise<EnrollmentSumma
     course: { id: enrollment.cohort.course.id, title: enrollment.cohort.course.title },
     status: enrollment.status,
     enrolledAt: enrollment.enrolledAt.toISOString(),
-    progressPercent: computeProgressPercent(
+    progressPercent: calculateProgressPercent(
       enrollment.cohort.course.lessons.length,
       enrollment.progress.length,
     ),
