@@ -4,7 +4,7 @@ import { UserRole } from '@prisma/client';
 import { asyncHandler } from '../../http/async-handler.js';
 import { authenticate, requireRole } from '../../http/auth.middleware.js';
 import { validate } from '../../http/validate.js';
-import { postCohort } from './cohorts.controller.js';
+import { getCohortStudents, postCohort } from './cohorts.controller.js';
 
 const idParamSchema = z.object({ id: z.string().uuid() });
 
@@ -28,4 +28,14 @@ cohortsRouter.post(
   validate(idParamSchema, 'params'),
   validate(createCohortSchema, 'body'),
   asyncHandler(postCohort),
+);
+
+export const teacherCohortStudentsRouter = Router({ mergeParams: true });
+
+teacherCohortStudentsRouter.get(
+  '/students',
+  authenticate,
+  requireRole(UserRole.TEACHER),
+  validate(idParamSchema, 'params'),
+  asyncHandler(getCohortStudents),
 );

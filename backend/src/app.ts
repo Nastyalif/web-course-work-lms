@@ -7,7 +7,7 @@ import { errorHandler } from './http/error-handler.js';
 import { requestId } from './http/request-id.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
-import { cohortsRouter } from './modules/cohorts/cohorts.routes.js';
+import { cohortsRouter, teacherCohortStudentsRouter } from './modules/cohorts/cohorts.routes.js';
 import {
   coursesRouter,
   lessonsRouter,
@@ -18,6 +18,12 @@ import {
   myEnrollmentsRouter,
 } from './modules/enrollments/enrollments.routes.js';
 import { enrollmentProgressRouter } from './modules/progress/progress.routes.js';
+import {
+  enrollmentSubmissionsRouter,
+  mySubmissionsRouter,
+  submissionsRouter,
+  teacherCohortSubmissionsRouter,
+} from './modules/submissions/submissions.routes.js';
 import { logger } from './shared/logger.js';
 import { prisma } from './shared/prisma.js';
 
@@ -55,6 +61,11 @@ export function createApp(): Express {
   app.use('/api/cohorts/:id/enrollments', cohortEnrollmentsRouter);
   app.use('/api/me/enrollments', myEnrollmentsRouter);
   app.use('/api/enrollments/:id', enrollmentProgressRouter);
+  app.use('/api/enrollments/:id', enrollmentSubmissionsRouter);
+  app.use('/api/me/submissions', mySubmissionsRouter);
+  app.use('/api/submissions', submissionsRouter);
+  app.use('/api/teacher/cohorts/:id', teacherCohortStudentsRouter);
+  app.use('/api/teacher/cohorts/:id', teacherCohortSubmissionsRouter);
 
   app.use(errorHandler);
 
