@@ -1,0 +1,79 @@
+@use '../styles/tokens' as *;
+
+.courses-page__filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-2;
+  margin-bottom: $spacing-3;
+
+  @media (min-width: $breakpoint-tablet) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.courses-page__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  select,
+  input {
+    padding: $spacing-1;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-family: $font-family-base;
+  }
+}
+
+.courses-page__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: $spacing-2;
+}
+
+.courses-page__item {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-2;
+  background: $color-surface;
+}
+
+.courses-page__link {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.courses-page__meta {
+  color: $color-text-muted;
+  margin: $spacing-1 0 0;
+  font-size: 0.875rem;
+}
+
+.courses-page__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-1;
+  margin-top: $spacing-3;
+}
+
+.courses-page__page {
+  min-width: 36px;
+  padding: $spacing-1;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-surface;
+  cursor: pointer;
+
+  &--active {
+    background: $color-primary;
+    color: $color-surface;
+    border-color: $color-primary;
+  }
+}

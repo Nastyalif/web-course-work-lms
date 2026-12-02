@@ -1,0 +1,53 @@
+@use '../styles/tokens' as *;
+
+.course-detail__meta {
+  color: $color-text-muted;
+}
+
+.course-detail__badge {
+  display: inline-block;
+  background: $color-success;
+  color: $color-surface;
+  font-size: 0.75rem;
+  padding: 2px $spacing-1;
+  border-radius: $radius-sm;
+}
+
+.course-detail__lessons {
+  padding-left: $spacing-3;
+}
+
+.course-detail__cohorts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-2;
+}
+
+.course-detail__cohort {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-2;
+  background: $color-surface;
+
+  button {
+    margin-top: $spacing-1;
+    background: $color-primary;
+    color: $color-surface;
+    border: none;
+    border-radius: $radius-sm;
+    padding: $spacing-1 $spacing-2;
+    cursor: pointer;
+
+    &:disabled {
+      background: $color-border;
+      color: $color-text-muted;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.course-detail__error {
+  color: $color-danger;
+  font-weight: 600;
+}

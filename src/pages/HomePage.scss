@@ -1,0 +1,58 @@
+@use '../styles/tokens' as *;
+
+.home {
+  text-align: center;
+  padding: $spacing-4 $spacing-2;
+}
+
+.home__description {
+  color: $color-text-muted;
+  max-width: 480px;
+  margin: 0 auto $spacing-3;
+}
+
+.home__search {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.home__search-label {
+  display: block;
+  margin-bottom: $spacing-1;
+  font-weight: 600;
+}
+
+.home__search-row {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+
+  @media (min-width: $breakpoint-tablet) {
+    flex-direction: row;
+  }
+}
+
+.home__search-input {
+  flex: 1;
+  padding: $spacing-1 $spacing-2;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  font-family: $font-family-base;
+  font-size: 1rem;
+}
+
+.home__search-button {
+  background: $color-primary;
+  color: $color-surface;
+  border: none;
+  border-radius: $radius-sm;
+  padding: $spacing-1 $spacing-3;
+  font-family: $font-family-base;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
