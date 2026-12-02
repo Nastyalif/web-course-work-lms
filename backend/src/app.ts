@@ -5,6 +5,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { errorHandler } from './http/error-handler.js';
 import { requestId } from './http/request-id.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { cohortsRouter, teacherCohortStudentsRouter } from './modules/cohorts/cohorts.routes.js';
@@ -66,6 +67,7 @@ export function createApp(): Express {
   app.use('/api/submissions', submissionsRouter);
   app.use('/api/teacher/cohorts/:id', teacherCohortStudentsRouter);
   app.use('/api/teacher/cohorts/:id', teacherCohortSubmissionsRouter);
+  app.use('/api/admin', adminRouter);
 
   app.use(errorHandler);
 

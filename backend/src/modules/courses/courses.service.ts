@@ -73,7 +73,7 @@ export interface LessonDetail {
   materials: MaterialSummary[];
 }
 
-const courseWithRelations = {
+export const courseWithRelations = {
   teacher: true,
   topics: { include: { topic: true } },
 } as const;
@@ -173,7 +173,7 @@ export function toLessonDetail(lesson: {
   };
 }
 
-function toCourseDetail(course: {
+export function toCourseDetail(course: {
   id: string;
   title: string;
   description: string;
