@@ -1,0 +1,15 @@
+@use '../../styles/tokens' as *;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.layout__main {
+  flex: 1;
+  width: 100%;
+  max-width: $max-width;
+  margin: 0 auto;
+  padding: $spacing-3 $spacing-2;
+}

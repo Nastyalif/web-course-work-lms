@@ -1,0 +1,58 @@
+@use './tokens' as *;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: $font-family-base;
+  color: $color-text;
+  background: $color-bg;
+  line-height: 1.5;
+  font-size: 16px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: $color-secondary;
+  line-height: 1.2;
+}
+
+a {
+  color: $color-primary;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: $focus-outline;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: $color-primary;
+  color: $color-surface;
+  padding: $spacing-1 $spacing-2;
+  z-index: 1000;
+  border-radius: 0 0 $radius-sm 0;
+
+  &:focus {
+    top: 0;
+  }
+}

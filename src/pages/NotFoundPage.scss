@@ -1,0 +1,17 @@
+@use '../styles/tokens' as *;
+
+.not-found {
+  text-align: center;
+  padding: $spacing-4 $spacing-2;
+}
+
+.not-found__description {
+  color: $color-text-muted;
+}
+
+.not-found__link {
+  display: inline-block;
+  margin-top: $spacing-2;
+  color: $color-primary;
+  font-weight: 600;
+}

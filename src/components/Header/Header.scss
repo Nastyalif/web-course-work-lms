@@ -1,0 +1,77 @@
+@use '../../styles/tokens' as *;
+
+.header {
+  background: $color-surface;
+  border-bottom: 1px solid $color-border;
+}
+
+.header__bar {
+  max-width: $max-width;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-2;
+}
+
+.header__logo {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: $color-secondary;
+  text-decoration: none;
+}
+
+.header__burger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: $spacing-1;
+  cursor: pointer;
+
+  @media (min-width: $breakpoint-tablet) {
+    display: none;
+  }
+}
+
+.header__burger-line {
+  width: 22px;
+  height: 2px;
+  background: $color-secondary;
+}
+
+.header__nav {
+  display: none;
+  flex-direction: column;
+  padding: 0 $spacing-2 $spacing-2;
+
+  &--open {
+    display: flex;
+  }
+
+  @media (min-width: $breakpoint-tablet) {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: $spacing-2;
+    max-width: $max-width;
+    margin: 0 auto;
+    padding: 0 $spacing-2 $spacing-2;
+  }
+}
+
+.header__link {
+  padding: $spacing-1 0;
+  color: $color-text;
+  text-decoration: none;
+
+  &--active {
+    color: $color-primary;
+    font-weight: 600;
+  }
+
+  @media (min-width: $breakpoint-tablet) {
+    padding: $spacing-1;
+  }
+}

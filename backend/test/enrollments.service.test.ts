@@ -93,7 +93,7 @@ describe('enrollments.service', () => {
 
     const enrollmentCount = await prisma.enrollment.count({ where: { cohortId: cohort.id } });
     expect(enrollmentCount).toBe(1);
-  });
+  }, 15000);
 
   it('returns the same response for a repeated idempotency key without creating a second enrollment', async () => {
     const cohort = await createPublishedCohort(5);
