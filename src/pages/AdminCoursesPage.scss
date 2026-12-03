@@ -1,0 +1,52 @@
+@use '../styles/tokens' as *;
+
+.admin-courses__error {
+  color: $color-danger;
+  font-weight: 600;
+}
+
+.admin-courses__list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-2;
+}
+
+.admin-courses__item {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-2;
+  background: $color-surface;
+
+  h2 {
+    margin: 0 0 $spacing-1;
+  }
+
+  button {
+    background: $color-primary;
+    color: $color-surface;
+    border: none;
+    border-radius: $radius-sm;
+    padding: $spacing-1 $spacing-2;
+    cursor: pointer;
+    margin-top: $spacing-1;
+  }
+}
+
+.admin-courses__assign {
+  display: flex;
+  gap: $spacing-1;
+  margin-top: $spacing-1;
+
+  select {
+    padding: $spacing-1;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+  }
+}
+
+.admin-courses__cohorts {
+  list-style: none;
+  padding: 0;
+  margin-top: $spacing-1;
+}

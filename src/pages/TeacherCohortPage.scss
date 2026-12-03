@@ -1,0 +1,54 @@
+@use '../styles/tokens' as *;
+
+.teacher-cohort__students {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-1;
+  margin-bottom: $spacing-3;
+}
+
+.teacher-cohort__error {
+  color: $color-danger;
+  font-weight: 600;
+}
+
+.teacher-cohort__submissions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-2;
+}
+
+.teacher-cohort__submission {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-2;
+  background: $color-surface;
+}
+
+.teacher-cohort__grade-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-1;
+  margin-top: $spacing-1;
+
+  input {
+    padding: $spacing-1;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+  }
+
+  input[type='number'] {
+    width: 80px;
+  }
+
+  button {
+    background: $color-primary;
+    color: $color-surface;
+    border: none;
+    border-radius: $radius-sm;
+    padding: $spacing-1 $spacing-2;
+    cursor: pointer;
+  }
+}

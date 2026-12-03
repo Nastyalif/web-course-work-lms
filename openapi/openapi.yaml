@@ -680,6 +680,32 @@ paths:
         '404':
           $ref: '#/components/responses/NotFoundError'
 
+  /admin/courses:
+    get:
+      tags: [admin]
+      summary: Список усіх курсів для адміністрування
+      operationId: listAllCourses
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TopicIdParam'
+        - $ref: '#/components/parameters/LevelParam'
+        - $ref: '#/components/parameters/LanguageParam'
+        - $ref: '#/components/parameters/QParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Сторінка з усіма курсами
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCoursePage'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
   /admin/courses/{id}/publication:
     put:
       tags: [admin]
@@ -1109,6 +1135,23 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/CohortSummary'
+
+    AdminCoursePage:
+      type: object
+      required: [items, page, pageSize, total, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseDetail'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
 
     Material:
       type: object

@@ -1,0 +1,66 @@
+@use '../styles/tokens' as *;
+
+.teacher-courses__list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-2;
+  margin-bottom: $spacing-3;
+}
+
+.teacher-courses__item {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-2;
+  background: $color-surface;
+}
+
+.teacher-courses__link {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.teacher-courses__meta {
+  color: $color-text-muted;
+  margin: $spacing-1 0 0;
+}
+
+.teacher-courses__form {
+  max-width: 480px;
+}
+
+.teacher-courses__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: $spacing-2;
+
+  label {
+    font-weight: 600;
+  }
+
+  input,
+  textarea,
+  select {
+    padding: $spacing-1;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-family: $font-family-base;
+    font-size: 1rem;
+  }
+}
+
+.teacher-courses__error {
+  color: $color-danger;
+  font-weight: 600;
+}
+
+.teacher-courses__form button {
+  background: $color-primary;
+  color: $color-surface;
+  border: none;
+  border-radius: $radius-sm;
+  padding: $spacing-1 $spacing-2;
+  font-weight: 600;
+  cursor: pointer;
+}

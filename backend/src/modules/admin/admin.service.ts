@@ -1,5 +1,7 @@
+import type { CourseLanguage, CourseLevel, Prisma } from '@prisma/client';
 import { CourseStatus, UserRole } from '@prisma/client';
 import { AppError } from '../../shared/app-error.js';
+import { buildPage, resolvePagination, type Page } from '../../shared/pagination.js';
 import { calculateProgressPercent } from '../../shared/progress.js';
 import { prisma } from '../../shared/prisma.js';
 import {
@@ -13,6 +15,39 @@ const courseDetailInclude = {
   lessons: { orderBy: { position: 'asc' as const } },
   cohorts: { orderBy: { startsAt: 'asc' as const } },
 };
+
+export interface ListAllCoursesFilters {
+  topicId?: string;
+  level?: CourseLevel;
+  language?: CourseLanguage;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export async function listAllCourses(filters: ListAllCoursesFilters): Promise<Page<CourseDetail>> {
+  const { page, pageSize, skip, take } = resolvePagination(filters);
+
+  const where: Prisma.CourseWhereInput = {
+    ...(filters.level ? { level: filters.level } : {}),
+    ...(filters.language ? { language: filters.language } : {}),
+    ...(filters.topicId ? { topics: { some: { topicId: filters.topicId } } } : {}),
+    ...(filters.q ? { title: { contains: filters.q, mode: 'insensitive' } } : {}),
+  };
+
+  const [courses, total] = await Promise.all([
+    prisma.course.findMany({
+      where,
+      include: courseDetailInclude,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take,
+    }),
+    prisma.course.count({ where }),
+  ]);
+
+  return buildPage(courses.map(toCourseDetail), total, page, pageSize);
+}
 
 export async function setCoursePublication(
   courseId: string,

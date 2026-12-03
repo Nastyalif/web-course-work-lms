@@ -56,11 +56,46 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      { path: 'teacher/courses', element: <TeacherCoursesPage /> },
-      { path: 'teacher/courses/:id', element: <TeacherCourseDetailPage /> },
-      { path: 'teacher/cohorts/:id', element: <TeacherCohortPage /> },
-      { path: 'admin/courses', element: <AdminCoursesPage /> },
-      { path: 'admin/cohorts/:id/report', element: <AdminCohortReportPage /> },
+      {
+        path: 'teacher/courses',
+        element: (
+          <ProtectedRoute roles={['TEACHER']}>
+            <TeacherCoursesPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'teacher/courses/:id',
+        element: (
+          <ProtectedRoute roles={['TEACHER']}>
+            <TeacherCourseDetailPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'teacher/cohorts/:id',
+        element: (
+          <ProtectedRoute roles={['TEACHER']}>
+            <TeacherCohortPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/courses',
+        element: (
+          <ProtectedRoute roles={['ADMIN']}>
+            <AdminCoursesPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/cohorts/:id/report',
+        element: (
+          <ProtectedRoute roles={['ADMIN']}>
+            <AdminCohortReportPage />
+          </ProtectedRoute>
+        ),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

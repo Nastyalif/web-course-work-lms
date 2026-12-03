@@ -12,6 +12,7 @@ import { prisma } from '../src/shared/prisma.js';
 import {
   assignCourseTeacher,
   getCohortReport,
+  listAllCourses,
   listTeachers,
   setCoursePublication,
 } from '../src/modules/admin/admin.service.js';
@@ -35,6 +36,36 @@ describe('admin.service', () => {
 
   afterAll(async () => {
     await prisma.$disconnect();
+  });
+
+  it('lists all courses regardless of status', async () => {
+    const teacher = await createUser(UserRole.TEACHER);
+    await prisma.course.create({
+      data: {
+        title: 'Опублікований курс',
+        description: 'Опис',
+        level: CourseLevel.BEGINNER,
+        language: CourseLanguage.UK,
+        status: CourseStatus.PUBLISHED,
+        teacherId: teacher.id,
+      },
+    });
+    await prisma.course.create({
+      data: {
+        title: 'Чернетка курсу',
+        description: 'Опис',
+        level: CourseLevel.BEGINNER,
+        language: CourseLanguage.UK,
+        status: CourseStatus.DRAFT,
+        teacherId: teacher.id,
+      },
+    });
+
+    const page = await listAllCourses({});
+    expect(page.total).toBe(2);
+    expect(page.items.map((item) => item.status).sort()).toEqual(
+      [CourseStatus.DRAFT, CourseStatus.PUBLISHED].sort(),
+    );
   });
 
   it('publishes and unpublishes a course', async () => {

@@ -416,6 +416,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Список усіх курсів для адміністрування */
+        get: operations["listAllCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/courses/{id}/publication": {
         parameters: {
             query?: never;
@@ -595,6 +612,13 @@ export interface components {
             sequentialAccess: boolean;
             lessons: components["schemas"]["LessonSummary"][];
             cohorts: components["schemas"]["CohortSummary"][];
+        };
+        AdminCoursePage: {
+            items: components["schemas"]["CourseDetail"][];
+            page: number;
+            pageSize: number;
+            total: number;
+            totalPages: number;
         };
         Material: {
             /** Format: uuid */
@@ -1537,6 +1561,35 @@ export interface operations {
             401: components["responses"]["UnauthorizedError"];
             403: components["responses"]["ForbiddenError"];
             404: components["responses"]["NotFoundError"];
+        };
+    };
+    listAllCourses: {
+        parameters: {
+            query?: {
+                topicId?: components["parameters"]["TopicIdParam"];
+                level?: components["parameters"]["LevelParam"];
+                language?: components["parameters"]["LanguageParam"];
+                q?: components["parameters"]["QParam"];
+                page?: components["parameters"]["PageParam"];
+                pageSize?: components["parameters"]["PageSizeParam"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Сторінка з усіма курсами */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCoursePage"];
+                };
+            };
+            401: components["responses"]["UnauthorizedError"];
+            403: components["responses"]["ForbiddenError"];
         };
     };
     setCoursePublication: {
