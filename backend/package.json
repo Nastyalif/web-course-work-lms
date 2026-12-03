@@ -15,7 +15,8 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
-    "db:seed": "node --experimental-strip-types prisma/seed.mts"
+    "db:seed": "node --experimental-strip-types prisma/seed.mts",
+    "start:prod": "prisma migrate deploy && node dist/server.js"
   },
   "prisma": {
     "seed": "node --experimental-strip-types prisma/seed.mts"
@@ -32,6 +33,7 @@
     "multer": "^2.5.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "prisma": "^6.19.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -42,7 +44,6 @@
     "@types/node": "^22.20.7",
     "@types/supertest": "^7.2.1",
     "eslint": "^9.39.5",
-    "prisma": "^6.19.3",
     "supertest": "^7.3.2",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
