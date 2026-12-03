@@ -1,0 +1,26 @@
+@use '../styles/tokens' as *;
+
+.my-learning__list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-2;
+}
+
+.my-learning__item {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-2;
+  background: $color-surface;
+}
+
+.my-learning__link {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.my-learning__meta {
+  color: $color-text-muted;
+  margin: $spacing-1 0 0;
+  font-size: 0.875rem;
+}

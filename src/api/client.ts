@@ -69,8 +69,8 @@ const authMiddleware: Middleware = {
 export const apiClient = createClient<paths>({ baseUrl: '/api', credentials: 'include' });
 apiClient.use(authMiddleware);
 
-export async function restoreSession(): Promise<void> {
-  await refreshAccessToken();
+export async function restoreSession(): Promise<boolean> {
+  return refreshAccessToken();
 }
 
 export function unwrapResponse<T>(result: { data?: T; error?: Problem }): T {

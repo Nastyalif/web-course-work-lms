@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { restoreSession } from './api/client';
+import { AuthProvider } from './features/auth/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute';
 import { Layout } from './components/Layout/Layout';
 import { AdminCohortReportPage } from './pages/AdminCohortReportPage';
 import { AdminCoursesPage } from './pages/AdminCoursesPage';
@@ -32,9 +32,30 @@ const router = createBrowserRouter([
       { path: 'lessons/:id', element: <LessonPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
-      { path: 'my/learning', element: <MyLearningPage /> },
-      { path: 'my/learning/:enrollmentId', element: <MyLearningEnrollmentPage /> },
-      { path: 'my/submissions', element: <MySubmissionsPage /> },
+      {
+        path: 'my/learning',
+        element: (
+          <ProtectedRoute roles={['STUDENT']}>
+            <MyLearningPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'my/learning/:enrollmentId',
+        element: (
+          <ProtectedRoute roles={['STUDENT']}>
+            <MyLearningEnrollmentPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'my/submissions',
+        element: (
+          <ProtectedRoute roles={['STUDENT']}>
+            <MySubmissionsPage />
+          </ProtectedRoute>
+        ),
+      },
       { path: 'teacher/courses', element: <TeacherCoursesPage /> },
       { path: 'teacher/courses/:id', element: <TeacherCourseDetailPage /> },
       { path: 'teacher/cohorts/:id', element: <TeacherCohortPage /> },
@@ -46,19 +67,11 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
-  const [isSessionRestored, setIsSessionRestored] = useState(false);
-
-  useEffect(() => {
-    restoreSession().finally(() => setIsSessionRestored(true));
-  }, []);
-
-  if (!isSessionRestored) {
-    return null;
-  }
-
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

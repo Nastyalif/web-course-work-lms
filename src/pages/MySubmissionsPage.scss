@@ -1,0 +1,25 @@
+@use '../styles/tokens' as *;
+
+.my-submissions__list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: $spacing-2;
+}
+
+.my-submissions__item {
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-2;
+  background: $color-surface;
+}
+
+.my-submissions__file {
+  font-weight: 700;
+  margin: 0;
+}
+
+.my-submissions__meta {
+  color: $color-text-muted;
+  margin: $spacing-1 0 0;
+}

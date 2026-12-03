@@ -1,0 +1,47 @@
+@use '../styles/tokens' as *;
+
+.auth-form {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: $spacing-3 $spacing-2;
+}
+
+.auth-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: $spacing-2;
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    padding: $spacing-1;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-family: $font-family-base;
+    font-size: 1rem;
+  }
+}
+
+.auth-form__error {
+  color: $color-danger;
+  font-weight: 600;
+}
+
+.auth-form button[type='submit'] {
+  width: 100%;
+  background: $color-primary;
+  color: $color-surface;
+  border: none;
+  border-radius: $radius-sm;
+  padding: $spacing-1 $spacing-2;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    background: $color-border;
+    cursor: not-allowed;
+  }
+}
