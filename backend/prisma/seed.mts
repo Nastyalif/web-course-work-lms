@@ -370,9 +370,10 @@ async function buildLessons(courses: SeedCourse[]): Promise<SeedLesson[]> {
 async function buildCohorts(courses: SeedCourse[]): Promise<SeedCohort[]> {
   const now = new Date();
   const cohorts: SeedCohort[] = [];
+  const enrollableCourses = courses.filter((course) => course.status === CourseStatus.PUBLISHED);
 
   for (let index = 0; index < COHORT_COUNT; index += 1) {
-    const course = courses[Math.floor(index / 2)];
+    const course = enrollableCourses[index % enrollableCourses.length];
     if (!course) {
       throw new Error('no course available for cohort assignment');
     }
