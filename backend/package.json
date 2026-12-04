@@ -7,6 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "tsc -p tsconfig.json && node --watch --env-file=.env dist/server.js",
     "build": "tsc -p tsconfig.json",
     "lint": "eslint .",
