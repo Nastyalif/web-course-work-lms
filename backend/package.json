@@ -16,7 +16,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
     "db:seed": "node --experimental-strip-types prisma/seed.mts",
-    "start:prod": "prisma migrate deploy && node dist/server.js"
+    "start:prod": "prisma migrate deploy && if [ \"$SEED_ON_START\" = \"true\" ]; then npm run db:seed; fi && node dist/server.js"
   },
   "prisma": {
     "seed": "node --experimental-strip-types prisma/seed.mts"
