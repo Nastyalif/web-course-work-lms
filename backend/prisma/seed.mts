@@ -89,6 +89,39 @@ const LESSON_PHRASES = [
   'Фінальний проєкт',
 ];
 
+const TEACHER_BIO_TEMPLATES = [
+  'Практикуючий фахівець і викладач з багаторічним досвідом у галузі.',
+  'Поєднує викладання з реальними проєктами, щоб ділитися актуальними практиками.',
+  'Спеціалізується на практичному навчанні: багато вправ і реальних кейсів.',
+  'Автор кількох курсів, орієнтованих на швидкий вихід студентів у професію.',
+  'Вважає, що найкраще навчання відбувається через практику та зворотний звʼязок.',
+  'Має досвід роботи в командах і допомагає студентам підготуватися до реальних задач.',
+];
+
+const COURSE_GOAL_PHRASES = [
+  'отримати практичні навички роботи з сучасними інструментами',
+  'побудувати свій перший проєкт від початку до кінця',
+  'зрозуміти ключові концепції теми та застосувати їх на практиці',
+  'підготуватися до першої роботи в галузі',
+  'поглибити вже наявні знання та перейти на новий рівень',
+  'освоїти практичний інструментарій, який використовують у реальних командах',
+];
+
+const COURSE_DETAIL_PHRASES = [
+  'Курс поєднує теоретичні уроки з практичними завданнями після кожної теми.',
+  'У курсі багато прикладів із реальних проєктів і типових робочих ситуацій.',
+  'Кожен модуль завершується домашнім завданням із перевіркою викладача.',
+  'Матеріали курсу регулярно оновлюються відповідно до поточних вимог ринку.',
+  'Навчання побудоване так, щоб кожен наступний урок спирався на попередній.',
+];
+
+const LESSON_CONTENT_DETAILS = [
+  'Матеріал містить пояснення теорії, розбір прикладів і завдання для самостійної роботи.',
+  'У цьому уроці наведені покрокові приклади та типові помилки, яких варто уникати.',
+  'Урок супроводжується практичною вправою, яку варто виконати до наступного заняття.',
+  'Тут розглядаються ключові поняття теми разом із практичними порадами від викладача.',
+];
+
 const TEACHER_COUNT = 8;
 const STUDENT_COUNT = 200;
 const COURSE_COUNT = 40;
@@ -225,7 +258,7 @@ async function buildUsers(): Promise<SeedUser[]> {
       passwordHash,
       fullName: fakerUK.person.fullName(),
       role: UserRole.TEACHER,
-      bio: fakerUK.lorem.sentence(),
+      bio: fakerUK.helpers.arrayElement(TEACHER_BIO_TEMPLATES),
     });
   }
 
@@ -262,10 +295,12 @@ async function buildCourses(teachers: SeedUser[]): Promise<SeedCourse[]> {
     if (!teacher) {
       throw new Error('no teacher available for course assignment');
     }
+    const goal = fakerUK.helpers.arrayElement(COURSE_GOAL_PHRASES);
+    const detail = fakerUK.helpers.arrayElement(COURSE_DETAIL_PHRASES);
     return {
       id: randomUUID(),
       title,
-      description: fakerUK.lorem.paragraph(),
+      description: `Курс «${title}» допоможе ${goal}. ${detail}`,
       level: levels[index % levels.length] ?? CourseLevel.BEGINNER,
       language:
         index % 10 === 7
@@ -316,12 +351,13 @@ async function buildLessons(courses: SeedCourse[]): Promise<SeedLesson[]> {
     const count = lessonCounts[courseIndex] ?? 0;
     for (let position = 1; position <= count; position += 1) {
       const phrase = LESSON_PHRASES[(position - 1) % LESSON_PHRASES.length];
+      const detail = fakerUK.helpers.arrayElement(LESSON_CONTENT_DETAILS);
       lessons.push({
         id: randomUUID(),
         courseId: course.id,
         position,
         title: `Урок ${position}: ${phrase}`,
-        content: fakerUK.lorem.paragraphs(2),
+        content: `Цей урок присвячено темі «${phrase}» в межах курсу «${course.title}». ${detail}`,
         isFree: position === 1,
       });
     }
